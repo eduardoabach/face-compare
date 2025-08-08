@@ -1,0 +1,14 @@
+version: '3.2'
+services:
+  face-compare:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5500:5000"
+    environment:
+      - ENVIRONMENT=DSV
+      - LOG_LEVEL=DEBUG
+      - FLASK_DEBUG=1
+    volumes:
+      - ./src/app:/code/app

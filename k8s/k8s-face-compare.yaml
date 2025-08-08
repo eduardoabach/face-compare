@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: face-compare-deployment
+  labels:
+    app: face-compare
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: face-compare
+  template:
+    metadata:
+      labels:
+        app: face-compare
+    spec:
+      containers:
+      - name: face-compare
+        image: eduardoabach/face-compare-app:latest
+        ports:
+        - containerPort: 5000
+        volumeMounts:
+        - name: minio-storage
+          mountPath: "/data"
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+      volumes:
+      - name: minio-storage
+        persistentVolumeClaim:
+          claimName: minio-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: face-compare-service
+spec:
+  selector:
+    app: face-compare
+  ports:
+    - protocol: TCP
+      port: 5100
+      targetPort: 5000
+  type: LoadBalancer
